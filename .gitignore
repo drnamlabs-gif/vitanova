@@ -20,3 +20,6 @@ __pycache__/
 # large or transient
 runs/
 *.html
+/paper/Le.bib
+/paper/Le.tex
+/paper/artificial-life.cls
