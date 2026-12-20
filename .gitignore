@@ -23,3 +23,14 @@ runs/
 /paper/Le.bib
 /paper/Le.tex
 /paper/artificial-life.cls
+
+# manuscripts stay local (public repo holds code, results, figures)
+paper/discussion/
+paper/tib/
+paper/alife/
+paper/pnas/
+paper/journal/
+paper/*.tex
+paper/*.bib
+paper/*.pdf
+paper/*.zip

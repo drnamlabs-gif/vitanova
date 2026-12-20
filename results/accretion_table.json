@@ -1,0 +1,52 @@
+{
+  "model": {
+    "n_collectives": 987,
+    "heredity": {
+      "slope": 0.49116121283212755,
+      "r": 0.5191862738709827,
+      "n_pairs": 818,
+      "n_seeds": 11,
+      "p_perm": 9.999000099990002e-05
+    },
+    "I": 1.1970994912751598,
+    "S_birth_size": {
+      "mean": 0.5692799266206804,
+      "ci": [
+        0.48447960878020535,
+        0.6620936499213315
+      ],
+      "t": 11.846605252635545,
+      "n_seeds": 11,
+      "n_positive": 11
+    },
+    "compounding_r": 0.18197526948027495,
+    "compounding_p": 0.0,
+    "compounding_n": 704,
+    "fitness_heritability_p": 0.8194
+  },
+  "accretion": {
+    "n_collectives": 1307,
+    "heredity": {
+      "slope": 0.4287859099470398,
+      "r": 0.4915584077599088,
+      "n_pairs": 1115,
+      "n_seeds": 5,
+      "p_perm": 9.999000099990002e-05
+    },
+    "I": 1.4318439931745814,
+    "S_birth_size": {
+      "mean": 0.49185636786455156,
+      "ci": [
+        0.14356898636940926,
+        0.7153379013606619
+      ],
+      "t": 2.869385994099871,
+      "n_seeds": 6,
+      "n_positive": 5
+    },
+    "compounding_r": 0.14608363453137732,
+    "compounding_p": 0.0,
+    "compounding_n": 1034,
+    "fitness_heritability_p": 0.4282
+  }
+}
