@@ -34,15 +34,28 @@ def load(name):
         return json.load(fh)
 
 
-def centred_pairs(census):
-    """(parent fission size, child birth size) pairs, centred within seed."""
+def centred_pairs(census, child_trait="birth_size"):
+    """Parent-offspring pairs, centred within seed.
+
+    Two traits can stand for the offspring's size, and the distinction matters.
+
+    child_trait="birth_size" is the trivial one: a daughter is made of her parent,
+    so her size at birth is one half of the partition that ended the parent. A
+    correlation here reports the arithmetic of splitting.
+
+    child_trait="fission_size" is the one the original analysis of this system
+    used, for that reason. The daughter is measured when she divides in her own
+    turn, after a full growth phase, so the parent's size has to survive that
+    regrowth to show up. If a correlation here also survives the accretion null,
+    the trivial reading cannot explain it.
+    """
     by_cid = {(r["seed"], r["cid"]): r for r in census}
     rows = collections.defaultdict(list)
     for r in census:
         p = by_cid.get((r["seed"], r["parent"]))
-        if p is None or p.get("fission_size") is None or r.get("birth_size") is None:
+        if p is None or p.get("fission_size") is None or r.get(child_trait) is None:
             continue
-        rows[r["seed"]].append((p["fission_size"], r["birth_size"]))
+        rows[r["seed"]].append((p["fission_size"], r[child_trait]))
     xs, ys, seeds = [], [], []
     for seed, prs in rows.items():
         if len(prs) < 3:
@@ -75,8 +88,8 @@ def perm_p(x, y, observed, n_perm=N_PERM):
     return (count + 1) / (n_perm + 1)
 
 
-def heredity(census):
-    x, y, seeds = centred_pairs(census)
+def heredity(census, child_trait="birth_size"):
+    x, y, seeds = centred_pairs(census, child_trait)
     b, r = slope_and_r(x, y)
     return {"slope": b, "r": r, "n_pairs": int(len(x)), "n_seeds": len(seeds),
             "p_perm": perm_p(x, y, r)}
@@ -92,7 +105,8 @@ def main():
         sel = load(sel_file)
         out[arm] = {
             "n_collectives": len(census),
-            "heredity": heredity(census),
+            "heredity": heredity(census, "birth_size"),
+            "heredity_own_fission": heredity(census, "fission_size"),
             "I": sel["I"],
             "S_birth_size": sel["S"]["birth_size"],
             "compounding_r": sel["compounding"]["child n_children"]["r"],
@@ -111,9 +125,14 @@ def main():
     print("-" * (w + 24))
     rows = [
         ("collectives censused", m["n_collectives"], a["n_collectives"], "{:.0f}"),
-        ("heredity, slope", m["heredity"]["slope"], a["heredity"]["slope"], "{:+.2f}"),
-        ("heredity, r", m["heredity"]["r"], a["heredity"]["r"], "{:+.2f}"),
-        ("heredity, pairs", m["heredity"]["n_pairs"], a["heredity"]["n_pairs"], "{:.0f}"),
+        ("heredity (child at birth), slope", m["heredity"]["slope"], a["heredity"]["slope"], "{:+.2f}"),
+        ("  r", m["heredity"]["r"], a["heredity"]["r"], "{:+.2f}"),
+        ("  pairs", m["heredity"]["n_pairs"], a["heredity"]["n_pairs"], "{:.0f}"),
+        ("heredity (child at OWN fission), slope",
+         m["heredity_own_fission"]["slope"], a["heredity_own_fission"]["slope"], "{:+.2f}"),
+        ("  r", m["heredity_own_fission"]["r"], a["heredity_own_fission"]["r"], "{:+.2f}"),
+        ("  pairs", m["heredity_own_fission"]["n_pairs"], a["heredity_own_fission"]["n_pairs"], "{:.0f}"),
+        ("  permutation p", m["heredity_own_fission"]["p_perm"], a["heredity_own_fission"]["p_perm"], "{:.4f}"),
         ("opportunity for selection I", m["I"], a["I"], "{:.2f}"),
         ("S' on birth size", m["S_birth_size"]["mean"], a["S_birth_size"]["mean"], "{:+.2f}"),
         ("  seeds positive", m["S_birth_size"]["n_positive"], a["S_birth_size"]["n_positive"], "{:.0f}"),

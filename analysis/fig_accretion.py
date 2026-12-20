@@ -50,14 +50,14 @@ def load(name):
         return json.load(fh)
 
 
-def centred_pairs(census):
+def centred_pairs(census, child_trait="fission_size"):
     by_cid = {(r["seed"], r["cid"]): r for r in census}
     rows = collections.defaultdict(list)
     for r in census:
         p = by_cid.get((r["seed"], r["parent"]))
-        if p is None or p.get("fission_size") is None or r.get("birth_size") is None:
+        if p is None or p.get("fission_size") is None or r.get(child_trait) is None:
             continue
-        rows[r["seed"]].append((p["fission_size"], r["birth_size"]))
+        rows[r["seed"]].append((p["fission_size"], r[child_trait]))
     xs, ys = [], []
     for prs in rows.values():
         if len(prs) < 3:
@@ -77,10 +77,10 @@ def main():
 
     # ---------------- Panel A: the three statistics, paired -----------------
     labels = ["Heredity\n$r$", "Selection\ndifferential $S'$", "Compounding\n$r$"]
-    m_vals = [tab["model"]["heredity"]["r"],
+    m_vals = [tab["model"]["heredity_own_fission"]["r"],
               tab["model"]["S_birth_size"]["mean"],
               tab["model"]["compounding_r"]]
-    n_vals = [tab["accretion"]["heredity"]["r"],
+    n_vals = [tab["accretion"]["heredity_own_fission"]["r"],
               tab["accretion"]["S_birth_size"]["mean"],
               tab["accretion"]["compounding_r"]]
 
@@ -102,7 +102,7 @@ def main():
     axA.set_ylim(0, max(m_vals + n_vals) * 1.32)
     axA.legend(fontsize=7, frameon=False, loc="upper right")
     axA.set_title("A   Every collective-level statistic survives\n"
-                  "removing inheritance", fontsize=8.5, loc="left")
+                  "removing material inheritance", fontsize=8.5, loc="left")
 
     # ---------------- Panel B: the parent-offspring cloud -------------------
     mx, my = centred_pairs(model_census)
@@ -123,17 +123,18 @@ def main():
 
     axB.axhline(0, color=INK, linewidth=0.5, alpha=0.4)
     axB.axvline(0, color=INK, linewidth=0.5, alpha=0.4)
-    axB.set_xlabel("Parent size at fission,\ncentred within run (agents)")
-    axB.set_ylabel("Offspring size at birth,\ncentred within run (agents)")
+    axB.set_xlabel("Parent size at its fission,\ncentred within run (agents)")
+    axB.set_ylabel("Offspring size at its own fission,\ncentred within run (agents)")
     axB.legend(fontsize=6.5, frameon=False, loc="upper left")
-    axB.set_title("B   The same relation holds when no material\n"
-                  "passes from parent to offspring", fontsize=8.5, loc="left")
+    axB.set_title("B   Measured after a full growth phase,\n"
+                  "the null matches the model", fontsize=8.5, loc="left")
 
     fig.text(0.005, -0.045,
              "Read: heredity is the parent-offspring correlation in size, $S'$ the standardised selection differential on size at birth, and\n"
-             "compounding the relation between a parent's size and its offspring's reproductive success. A bigger parent leaves a bigger\n"
-             "offspring in both arms and the two fitted slopes nearly coincide, so the relation reports how a growing group splits rather\n"
-             "than that anything is inherited. Growth and fragmentation are identical across arms; only whether a newborn joins its parent differs.",
+             "compounding the relation between a parent's size and its offspring's reproductive success. Heredity is measured on the offspring\n"
+             "at its own fission, after a full growth phase, which is the measure chosen to avoid a daughter resembling its parent merely by\n"
+             "being made of it. The null matches the model on all three. Growth and fragmentation are identical across arms; only whether a\n"
+             "newborn joins its parent differs, so these statistics are not reporting inheritance.",
              fontsize=6.6, va="top", ha="left")
 
     fig.tight_layout()
